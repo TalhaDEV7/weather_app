@@ -38,6 +38,7 @@ dependencies:
   http: ^1.6.0
   shared_preferences: ^2.2.2
   geolocator: ^10.1.0
+  connectivity_plus: ^7.0.0
 
 dev_dependencies:
   flutter_test:

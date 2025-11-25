@@ -2,72 +2,80 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/weather_provider.dart';
 
-class HomeScreen extends StatelessWidget {
-  HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   final cityController = TextEditingController();
 
-  
+  @override
+  void initState() {
+    super.initState();
+
+    // Load cached weather automatically when app opens
+    Provider.of<WeatherProvider>(context, listen: false)
+        .loadLastWeatherOnStartup();
+  }
 
   @override
   Widget build(BuildContext context) {
-  
-
     final provider = Provider.of<WeatherProvider>(context);
 
     return Scaffold(
       backgroundColor: Colors.blue.shade50,
       appBar: AppBar(
-  backgroundColor: Colors.blue,
-  elevation: 0,
-  centerTitle: true,
-  title: Consumer<WeatherProvider>(
-    builder: (context, provider, _) {
-      final iconCode = provider.weather?.weather?.first.icon ?? "01d";
-      final iconUrl = "https://openweathermap.org/img/wn/$iconCode.png";
+        backgroundColor: Colors.blue,
+        elevation: 0,
+        centerTitle: true,
+        title: Consumer<WeatherProvider>(
+          builder: (context, provider, _) {
+            final iconCode = provider.weather?.weather?.first.icon ?? "01d";
+            final iconUrl =
+                "https://openweathermap.org/img/wn/$iconCode.png";
 
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Weather icon (dynamic)
-          Image.network(
-            iconUrl,
-            width: 30,
-            height: 30,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.wb_sunny, color: Colors.white),
-          ),
-          const SizedBox(width: 10),
-
-          const Text(
-            "Weather App",
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.network(
+                  iconUrl,
+                  width: 30,
+                  height: 30,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.wb_sunny, color: Colors.white),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  "Weather App",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.my_location, color: Colors.white),
+            onPressed: () =>
+                Provider.of<WeatherProvider>(context, listen: false)
+                    .getWeatherByLocation(),
           ),
         ],
-      );
-    },
-  ),
-
-  actions: [
-    IconButton(
-      icon: const Icon(Icons.my_location, color: Colors.white),
-      onPressed: () => Provider.of<WeatherProvider>(
-        context, listen: false).getWeatherByLocation(),
-    ),
-  ],
-),
+      ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            // Search Field
+            // SEARCH FIELD
             TextField(
               controller: cityController,
               decoration: InputDecoration(
@@ -90,12 +98,11 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Recent Searches
+            // RECENT SEARCHES
             if (provider.recentSearches.isNotEmpty) ...[
               const Text(
                 "Recent Searches",
-                style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
 
@@ -110,9 +117,7 @@ class HomeScreen extends StatelessWidget {
                         backgroundColor: Colors.white,
                         label: Text(city),
                         avatar: const Icon(Icons.location_city),
-                        onPressed: () {
-                          provider.getWeather(city);
-                        },
+                        onPressed: () => provider.getWeather(city),
                       ),
                     );
                   }).toList(),
@@ -122,11 +127,9 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Loading Indicator
             if (provider.isLoading)
               const Center(child: CircularProgressIndicator()),
 
-            // Error
             if (provider.errorMessage != null)
               Center(
                 child: Text(
@@ -135,7 +138,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-            // Weather Content
             if (provider.weather != null)
               _buildWeatherUI(provider),
           ],
@@ -144,15 +146,15 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// WEATHER UI WIDGET
+  // WEATHER UI
   Widget _buildWeatherUI(WeatherProvider provider) {
     final weather = provider.weather!;
     final iconCode = weather.weather?.first.icon ?? "01d";
-    final iconUrl = "https://openweathermap.org/img/wn/$iconCode@2x.png";
+    final iconUrl =
+        "https://openweathermap.org/img/wn/$iconCode@2x.png";
 
     return Column(
       children: [
-        // Top Weather Card
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(25),
@@ -162,11 +164,14 @@ class HomeScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(weather.name ?? "",
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                weather.name ?? "",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
 
               const SizedBox(height: 10),
 
@@ -175,14 +180,16 @@ class HomeScreen extends StatelessWidget {
               Text(
                 "${weather.main?.temp?.round()}°C",
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 50,
-                    fontWeight: FontWeight.bold),
+                  color: Colors.white,
+                  fontSize: 50,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
 
               Text(
                 weather.weather!.first.description ?? "",
-                style: const TextStyle(color: Colors.white70, fontSize: 18),
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 18),
               ),
             ],
           ),
@@ -190,7 +197,6 @@ class HomeScreen extends StatelessWidget {
 
         const SizedBox(height: 25),
 
-        // Additional Info Cards
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -216,7 +222,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// Info Card Widget
   Widget _infoCard(IconData icon, String label, String value) {
     return Expanded(
       child: Container(
@@ -246,9 +251,7 @@ class HomeScreen extends StatelessWidget {
                     fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
-        
       ),
-      
     );
   }
 }
